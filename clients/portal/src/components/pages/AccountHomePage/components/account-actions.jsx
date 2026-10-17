@@ -65,10 +65,8 @@ const AccountActions = () => {
           }}
         >
           <div className="gh-portal-list-detail">
-            {/* The row opens more than the name, custom fields among it, so it is named
-                for what it opens rather than for the member. */}
-            <h3>{t('Account')}</h3>
-            <p>{email}</p>
+            <h3>{t('Profile')}</h3>
+            <p>{name ? `${name} · ${email}` : email}</p>
           </div>
           <span
             data-test-button="edit-profile"
