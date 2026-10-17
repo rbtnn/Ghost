@@ -10,6 +10,7 @@ const shared = require('../shared');
 const errorHandler = require('@tryghost/mw-error-handler');
 const { http } = require('@tryghost/api-framework');
 const api = require('../../api').endpoints;
+const bsmAdminProxy = require('../../services/bsm-admin-proxy');
 
 const accountRoutes = require('./account');
 const commentRouter = require('../comments');
@@ -17,6 +18,8 @@ const announcementRouter = require('../announcement');
 const corsMiddleware = require('./middleware/cors');
 
 const parseJson = shared.middleware.parseJsonBody({ limit: '100kb' });
+// bsm: 投稿本文は大きいので 50mb まで許可する。
+const parseLargeJson = shared.middleware.parseJsonBody({ limit: '50mb' });
 
 /**
  * @returns {import('express').Application}
@@ -195,6 +198,27 @@ module.exports = function setupMembersApp() {
     '/api/recommendations/:id/subscribed',
     middleware.loadMemberSession,
     http(api.recommendationsPublic.trackSubscribed),
+  );
+
+  // rbtnn: server-side admin proxy. Keeps the Ghost Admin API key out of the
+  // client bundle by issuing the (small set of) Admin API operations server-side.
+  //   - posts   : gated on the logged-in member's uuid being in
+  //               bsmAdminProxy.memberUuids.
+  //   - invites : public. `/invite-author/` is an open signup form (2026-12-06),
+  //               so any visitor may create an Author invite. The route still
+  //               loads the member session (harmless when logged out) and the
+  //               handler applies an IP rate limit.
+  membersApp.post(
+    '/api/rbtnn-admin/posts',
+    parseLargeJson,
+    middleware.loadMemberSession,
+    bsmAdminProxy.createPost,
+  );
+  membersApp.post(
+    '/api/rbtnn-admin/invites',
+    parseJson,
+    middleware.loadMemberSession,
+    bsmAdminProxy.createInvite,
   );
 
   // Allow external systems to read public settings via the members api
