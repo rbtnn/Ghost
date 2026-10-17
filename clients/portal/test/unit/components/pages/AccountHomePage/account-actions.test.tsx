@@ -115,12 +115,21 @@ describe('AccountActions', () => {
   describe('Profile row heading', () => {
     const member = getMemberData({ name: 'Test User', email: 'test@example.com' });
 
-    test('is Account, whatever the member is called', () => {
-      const { getByText, queryByText } = render(<AccountActions />, {
+    test('shows "Profile" as the heading, with the member name and email in the subtitle', () => {
+      const { getByText } = render(<AccountActions />, {
         overrideContext: { site: getSiteData(), member },
       });
-      expect(getByText('Account').tagName).toBe('H3');
-      expect(queryByText('Test User')).not.toBeInTheDocument();
+      expect(getByText('Profile').tagName).toBe('H3');
+      expect(getByText('Test User · test@example.com')).toBeInTheDocument();
+    });
+
+    test('always uses "Profile" as the heading, whatever the member is called', () => {
+      const site = getSiteData({ labs: { membersCustomFields: true } });
+      const { getByText } = render(<AccountActions />, {
+        overrideContext: { site, member },
+      });
+      expect(getByText('Profile').tagName).toBe('H3');
+      expect(getByText('Test User · test@example.com')).toBeInTheDocument();
     });
   });
 
@@ -137,11 +146,11 @@ describe('AccountActions', () => {
     });
 
     test('profile section is keyboard-activatable and opens the edit profile page', () => {
-      const { getByRole, mockDoActionFn } = render(<AccountActions />, {
+      const { getByText, mockDoActionFn } = render(<AccountActions />, {
         overrideContext: { site, member },
       });
 
-      const profileRow = getByRole('button', { name: /^Account/ });
+      const profileRow = getByText('Test User · test@example.com').closest('section');
       expect(profileRow).toHaveAttribute('role', 'button');
       expect(profileRow).toHaveAttribute('tabindex', '0');
 

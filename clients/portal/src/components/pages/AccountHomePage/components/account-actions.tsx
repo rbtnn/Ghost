@@ -50,7 +50,7 @@ const AccountActions = () => {
   if (!member) {
     throw new TypeError('This page requires an authenticated member');
   }
-  const { email } = member;
+  const { name, email } = member;
 
   const showEmailPreferences = shouldShowEmailPreferences(site, member);
   const showEmailNewsletterAction = shouldShowEmailNewsletterAction(site);
@@ -74,10 +74,8 @@ const AccountActions = () => {
           }}
         >
           <div className="gh-portal-list-detail">
-            {/* The row opens more than the name, custom fields among it, so it is named
-                for what it opens rather than for the member. */}
-            <h3>{t('Account')}</h3>
-            <p>{email}</p>
+            <h3>{t('Profile')}</h3>
+            <p>{name ? `${name} · ${email}` : email}</p>
           </div>
           <span
             aria-hidden="true"
